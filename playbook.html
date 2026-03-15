@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Playbook</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-primary: #ffffff; --bg-secondary: #f5f5f4; --bg-tertiary: #eeede8;
+  --bg-success: #eaf3de; --bg-info: #e6f1fb;
+  --text-primary: #1a1a1a; --text-secondary: #6b6b6b;
+  --text-success: #3b6d11; --text-info: #185fa5;
+  --border-weak: rgba(0,0,0,0.12); --border-med: rgba(0,0,0,0.22);
+  --radius-md: 8px; --radius-lg: 12px;
+  --font: system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1e1e1c; --bg-secondary: #2a2a28; --bg-tertiary: #333330;
+    --bg-success: #173404; --bg-info: #042c53;
+    --text-primary: #f0efe8; --text-secondary: #a0a09a;
+    --text-success: #c0dd97; --text-info: #b5d4f4;
+    --border-weak: rgba(255,255,255,0.1); --border-med: rgba(255,255,255,0.2);
+  }
+}
+body { font-family: var(--font); background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; padding: 2rem 1rem; }
+.wrap { max-width: 680px; margin: 0 auto; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.header h1 { font-size: 18px; font-weight: 500; }
+.btn-primary { background: var(--text-primary); color: var(--bg-primary); border: none; border-radius: var(--radius-md); padding: 7px 16px; font-size: 13px; cursor: pointer; font-family: var(--font); }
+.btn-secondary { background: none; border: 0.5px solid var(--border-med); border-radius: var(--radius-md); padding: 7px 16px; font-size: 13px; cursor: pointer; color: var(--text-secondary); font-family: var(--font); }
+.btn-danger { background: none; border: 0.5px solid #f09595; border-radius: var(--radius-md); padding: 7px 16px; font-size: 13px; cursor: pointer; color: #a32d2d; margin-left: auto; font-family: var(--font); }
+.icon-btn { background: none; border: 0.5px solid var(--border-weak); cursor: pointer; padding: 3px 10px; color: var(--text-secondary); font-size: 12px; border-radius: var(--radius-md); font-family: var(--font); }
+.icon-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.icon-btn.del { border-color: #f09595; color: #a32d2d; }
+.icon-btn.del:hover { background: #fcebeb; }
+.search-bar { width: 100%; font-size: 13px; margin-bottom: 1.25rem; background: var(--bg-primary); color: var(--text-primary); border: 0.5px solid var(--border-weak); border-radius: var(--radius-md); padding: 8px 12px; font-family: var(--font); outline: none; }
+.area-block { margin-bottom: 1.25rem; }
+.area-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: grab; user-select: none; }
+.drag-handle { color: var(--text-secondary); font-size: 14px; cursor: grab; padding: 2px 4px; }
+.area-name { font-size: 15px; font-weight: 500; flex: 1; }
+.area-toggle { background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 13px; padding: 2px 6px; font-family: var(--font); }
+.area-drop-zone { min-height: 8px; border-radius: var(--radius-md); transition: background 0.15s, min-height 0.15s; }
+.area-drop-zone.over { background: var(--bg-info); min-height: 48px; border: 1px dashed var(--text-info); }
+.play-card { background: var(--bg-primary); border: 0.5px solid var(--border-weak); border-radius: var(--radius-lg); padding: 0.875rem 1.125rem; cursor: pointer; transition: border-color 0.15s; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.play-card:hover { border-color: var(--border-med); }
+.play-card.dragging { opacity: 0.35; }
+.play-drag { color: var(--text-secondary); font-size: 14px; cursor: grab; padding-top: 2px; flex-shrink: 0; }
+.play-body { flex: 1; min-width: 0; }
+.play-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.play-title { font-size: 14px; font-weight: 500; }
+.play-meta { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.play-current { font-size: 12px; color: var(--text-secondary); margin-top: 8px; border-top: 0.5px solid var(--border-weak); padding-top: 8px; }
+.play-current strong { color: var(--text-primary); font-weight: 500; }
+.badge { font-size: 11px; padding: 2px 7px; border-radius: var(--radius-md); background: var(--bg-success); color: var(--text-success); white-space: nowrap; flex-shrink: 0; }
+.badge-v { background: var(--bg-info); color: var(--text-info); }
+.metric-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.metric-pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border-weak); }
+.form-wrap { background: var(--bg-primary); border: 0.5px solid var(--border-weak); border-radius: var(--radius-lg); padding: 1.25rem; margin-top: 0.75rem; }
+.form-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+.form-row { margin-bottom: 12px; }
+.form-row label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.form-row input, .form-row textarea, .form-row select { width: 100%; font-size: 13px; font-family: var(--font); background: var(--bg-secondary); color: var(--text-primary); border: 0.5px solid var(--border-med); border-radius: var(--radius-md); padding: 8px 10px; outline: none; }
+.form-row textarea { height: 64px; resize: vertical; }
+.form-row input:focus, .form-row textarea:focus, .form-row select:focus { border-color: var(--text-secondary); }
+.form-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+.confirm-box { background: #fcebeb; border: 0.5px solid #f09595; border-radius: var(--radius-md); padding: 12px; margin-top: 10px; }
+.confirm-box p { font-size: 13px; color: #a32d2d; margin-bottom: 10px; }
+.add-area-row { display: flex; gap: 8px; align-items: center; margin-bottom: 1rem; }
+.add-area-row input { flex: 1; font-size: 13px; font-family: var(--font); background: var(--bg-primary); color: var(--text-primary); border: 0.5px solid var(--border-med); border-radius: var(--radius-md); padding: 7px 10px; outline: none; }
+.back-btn { font-size: 13px; color: var(--text-secondary); cursor: pointer; margin-bottom: 1rem; display: flex; align-items: center; gap: 4px; background: none; border: none; padding: 0; font-family: var(--font); }
+.back-btn:hover { color: var(--text-primary); }
+.tab-row { display: flex; gap: 4px; margin-bottom: 1rem; border-bottom: 0.5px solid var(--border-weak); }
+.tab { font-size: 13px; padding: 6px 12px; cursor: pointer; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font); }
+.tab.active { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+.version-list { display: grid; gap: 8px; }
+.version-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px; position: relative; }
+.version-item.current { background: var(--bg-primary); border: 0.5px solid var(--border-med); }
+.version-label { font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+.version-approach { font-size: 13px; margin-bottom: 6px; }
+.version-why { font-size: 12px; color: var(--text-secondary); }
+.version-date { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
+.connector { width: 1px; height: 12px; background: var(--border-med); margin: 0 0 0 18px; }
+.row-actions { display: flex; gap: 6px; margin-top: 8px; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.metric-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+.metric-val { font-size: 22px; font-weight: 500; }
+.metric-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.empty { font-size: 12px; color: var(--text-secondary); padding: 8px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<script>
+const SK = 'playbook_v5';
+let state = {
+  view:'list', activeId:null,
+  showNewArea:false, newAreaName:'',
+  showForm:false, editPlayId:null, editAreaId:null, editAreaName:'',
+  editVersionId:null, editMetricIdx:null,
+  confirmDeletePlayId:null, confirmDeleteVersionId:null, confirmDeleteAreaId:null,
+  showVersionForm:false,
+  search:'', tab:'current',
+  areas:[], plays:[],
+  form:{title:'',goal:'',metric:'',approach:'',why:'',areaId:''},
+  vForm:{approach:'',why:''},
+  dragType:null, dragId:null, dragAreaId:null
+};
+
+function load() {
+  try { const r=localStorage.getItem(SK); if(r){const d=JSON.parse(r);state.areas=d.areas||[];state.plays=d.plays||[];} } catch(e){}
+  if(!state.areas.length&&!state.plays.length){
+    state.areas=[{id:'a1',name:'Lose Weight',order:0,open:true},{id:'a2',name:'Learning',order:1,open:true}];
+    state.plays=[
+      {id:'p1',areaId:'a1',order:0,title:'Lunch',goal:'Best lunch at office',metric:'kg lost',createdAt:'2024-01-10',
+        versions:[{id:'v1',approach:'Eat mixed rice near office',why:'Too oily, slows me down',date:'2024-01-10',current:false},{id:'v2',approach:'Microwave fishball at office',why:'Texture not great after reheating',date:'2024-03-01',current:false},{id:'v3',approach:'Steam broccoli and beans, bring to office',why:'Current best — clean, easy, feels good',date:'2024-05-15',current:true}],metrics:[{label:'kg lost',value:'4.5',date:'2024-05-15'}]},
+      {id:'p2',areaId:'a1',order:1,title:'Exercise',goal:'Consistent workout routine',metric:'sessions/week',createdAt:'2024-01-10',
+        versions:[{id:'v1',approach:'Home HIIT workouts',why:'Hard to stay motivated alone',date:'2024-01-10',current:false},{id:'v2',approach:'Treadmill at gym',why:'Current best — consistent, measurable',date:'2024-04-01',current:true}],metrics:[]},
+      {id:'p3',areaId:'a2',order:0,title:'How I learn new tools',goal:'Learn faster with less frustration',metric:'',createdAt:'2024-06-01',
+        versions:[{id:'v1',approach:'Read docs top to bottom',why:'Boring, slow to get value',date:'2024-06-01',current:false},{id:'v2',approach:'Build a small real thing, ask Claude when stuck',why:'Current best — learn by doing',date:'2024-08-01',current:true}],metrics:[]}
+    ];
+    save();
+  }
+  render();
+}
+
+function save() { try{localStorage.setItem(SK,JSON.stringify({areas:state.areas,plays:state.plays}));}catch(e){} }
+function cv(p){return p.versions.find(v=>v.current)||p.versions[p.versions.length-1];}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sortedAreas(){return[...state.areas].sort((a,b)=>a.order-b.order);}
+function playsInArea(id){return[...state.plays].filter(p=>p.areaId===id).sort((a,b)=>a.order-b.order);}
+
+function render(){document.getElementById('app').innerHTML=state.view==='list'?renderList():renderDetail();bindDrag();}
+
+function renderList(){
+  const q=state.search.toLowerCase();
+  return `
+  <div class="header"><h1>My playbook</h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" onclick="toggleNewArea()">+ area</button>
+      <button class="btn-primary" onclick="openNewPlay()">+ play</button>
+    </div>
+  </div>
+  <input class="search-bar" type="text" placeholder="Search..." value="${esc(state.search)}" oninput="doSearch(this.value)" />
+  ${state.showNewArea?`<div class="add-area-row">
+    <input type="text" placeholder="Area name e.g. Lose Weight" value="${esc(state.newAreaName)}" oninput="state.newAreaName=this.value" onkeydown="if(event.key==='Enter')saveNewArea()" autofocus />
+    <button class="btn-primary" onclick="saveNewArea()">add</button>
+    <button class="btn-secondary" onclick="state.showNewArea=false;render()">cancel</button>
+  </div>`:''}
+  <div id="areas-list">
+    ${sortedAreas().map(area=>{
+      const plays=playsInArea(area.id).filter(p=>!q||p.title.toLowerCase().includes(q)||p.goal.toLowerCase().includes(q));
+      return`<div class="area-block" data-area-id="${area.id}">
+        <div class="area-header" draggable="true" data-drag-type="area" data-drag-id="${area.id}">
+          <span class="drag-handle">⠿</span>
+          <span class="area-name">${esc(area.name)}</span>
+          <button class="icon-btn" onclick="event.stopPropagation();editArea('${area.id}')">edit</button>
+          <button class="area-toggle" onclick="toggleArea('${area.id}')">${area.open!==false?'▾':'▸'}</button>
+        </div>
+        ${area.open!==false?`<div class="area-drop-zone" data-drop-area="${area.id}">
+          ${plays.map(p=>{const v=cv(p);return`<div class="play-card" draggable="true" data-drag-type="play" data-drag-id="${p.id}" data-drag-area="${area.id}" onclick="openDetail('${p.id}')">
+            <span class="play-drag">⠿</span>
+            <div class="play-body">
+              <div class="play-card-top">
+                <div><div class="play-title">${esc(p.title)}</div><div class="play-meta">${esc(p.goal)}</div></div>
+                <span class="badge badge-v">v${p.versions.length}</span>
+              </div>
+              ${p.metrics?.length?`<div class="metric-row"><span class="metric-pill">${esc(p.metrics[p.metrics.length-1].label)}: ${esc(p.metrics[p.metrics.length-1].value)}</span></div>`:''}
+              <div class="play-current"><strong>Now:</strong> ${esc(v.approach)}</div>
+            </div>
+          </div>`;}).join('')}
+          ${plays.length===0?`<div class="empty">No plays yet</div>`:''}
+        </div>`:''}
+        ${state.editAreaId===area.id?renderAreaEditForm():''}
+      </div>`;
+    }).join('')}
+  </div>
+  ${state.showForm?renderPlayForm():''}`;
+}
+
+function renderAreaEditForm(){
+  const area=state.areas.find(a=>a.id===state.editAreaId);
+  return`<div class="form-wrap">
+    <div class="form-title">edit area</div>
+    <div class="form-row"><label>Name</label><input type="text" value="${esc(area.name)}" oninput="state.editAreaName=this.value" /></div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveAreaEdit()">update</button>
+      <button class="btn-secondary" onclick="state.editAreaId=null;render()">cancel</button>
+      <button class="btn-danger" onclick="confirmDeleteArea()">delete area</button>
+    </div>
+    ${state.confirmDeleteAreaId?`<div class="confirm-box"><p>Delete area? Plays inside will become uncategorised.</p>
+      <div class="form-actions">
+        <button class="btn-danger" onclick="doDeleteArea()">yes, delete</button>
+        <button class="btn-secondary" onclick="state.confirmDeleteAreaId=null;render()">cancel</button>
+      </div></div>`:''}
+  </div>`;
+}
+
+function renderPlayForm(){
+  const f=state.form;const isEdit=!!state.editPlayId;
+  return`<div class="form-wrap">
+    <div class="form-title">${isEdit?'edit play':'new play'}</div>
+    <div class="form-row"><label>Area</label>
+      <select oninput="updateForm('areaId',this.value)">
+        ${sortedAreas().map(a=>`<option value="${a.id}"${f.areaId===a.id?' selected':''}>${esc(a.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-row"><label>Title</label><input type="text" value="${esc(f.title)}" placeholder="e.g. Lunch" oninput="updateForm('title',this.value)" /></div>
+    <div class="form-row"><label>Goal</label><input type="text" value="${esc(f.goal)}" placeholder="What are you trying to achieve?" oninput="updateForm('goal',this.value)" /></div>
+    <div class="form-row"><label>Key metric (optional)</label><input type="text" value="${esc(f.metric)}" placeholder="e.g. kg lost" oninput="updateForm('metric',this.value)" /></div>
+    ${!isEdit?`<div class="form-row"><label>Current best approach</label><textarea placeholder="What are you doing now?" oninput="updateForm('approach',this.value)">${esc(f.approach)}</textarea></div>
+    <div class="form-row"><label>Why it works</label><textarea placeholder="Why this over previous?" oninput="updateForm('why',this.value)">${esc(f.why)}</textarea></div>`:''}
+    <div class="form-actions">
+      <button class="btn-primary" onclick="savePlay()">${isEdit?'update':'save play'}</button>
+      <button class="btn-secondary" onclick="cancelForm()">cancel</button>
+      ${isEdit?`<button class="btn-danger" onclick="confirmDeletePlay('${state.editPlayId}')">delete</button>`:''}
+    </div>
+    ${state.confirmDeletePlayId?`<div class="confirm-box"><p>Delete this play and all its history?</p>
+      <div class="form-actions">
+        <button class="btn-danger" onclick="doDeletePlay()">yes, delete</button>
+        <button class="btn-secondary" onclick="state.confirmDeletePlayId=null;render()">cancel</button>
+      </div></div>`:''}
+  </div>`;
+}
+
+function renderDetail(){
+  const play=state.plays.find(p=>p.id===state.activeId);if(!play)return'';
+  const curV=cv(play);const rev=[...play.versions].reverse();
+  const area=state.areas.find(a=>a.id===play.areaId);
+  return`
+  <button class="back-btn" onclick="goBack()">← ${esc(area?.name||'back')}</button>
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px">
+    <div style="font-size:18px;font-weight:500">${esc(play.title)}</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge badge-v">v${play.versions.length}</span>
+      <button class="icon-btn" onclick="startEditPlay('${play.id}')">edit</button>
+    </div>
+  </div>
+  <div style="font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem">${esc(play.goal)}</div>
+  ${state.editPlayId===play.id?renderPlayForm():''}
+  <div class="tab-row">
+    <button class="tab${state.tab==='current'?' active':''}" onclick="setTab('current')">current</button>
+    <button class="tab${state.tab==='history'?' active':''}" onclick="setTab('history')">history</button>
+    ${play.metric?`<button class="tab${state.tab==='metrics'?' active':''}" onclick="setTab('metrics')">metrics</button>`:''}
+  </div>
+  ${state.tab==='current'?`
+    ${state.editVersionId===curV.id?renderVersionEditForm(curV):`
+      <div class="version-item current">
+        <div class="version-label">Current best approach</div>
+        <div class="version-approach">${esc(curV.approach)}</div>
+        <div class="version-why">${esc(curV.why)}</div>
+        <div class="version-date">${esc(curV.date)}</div>
+        <div class="row-actions"><button class="icon-btn" onclick="startEditVersion('${curV.id}')">edit</button></div>
+      </div>`}
+    ${!state.editVersionId&&!state.showVersionForm?`<button class="btn-primary" style="margin-top:1rem" onclick="showVersionForm()">+ upgrade approach</button>`:''}
+    ${state.showVersionForm?renderVersionAddForm():''}
+  `:''}
+  ${state.tab==='history'?`<div class="version-list">
+    ${rev.map((v,i)=>`${i>0?'<div class="connector"></div>':''}
+      ${state.editVersionId===v.id?renderVersionEditForm(v):`
+      <div class="version-item${v.current?' current':''}">
+        ${v.current?'<span class="badge" style="position:absolute;top:10px;right:10px">current</span>':''}
+        <div class="version-label">v${play.versions.length-i}</div>
+        <div class="version-approach">${esc(v.approach)}</div>
+        <div class="version-why">${v.current?esc(v.why):'moved on because: '+esc(v.why)}</div>
+        <div class="version-date">${esc(v.date)}</div>
+        <div class="row-actions">
+          <button class="icon-btn" onclick="startEditVersion('${v.id}')">edit</button>
+          ${!v.current?`<button class="icon-btn del" onclick="confirmDeleteVersion('${v.id}')">delete</button>`:''}
+        </div>
+        ${state.confirmDeleteVersionId===v.id?`<div class="confirm-box"><p>Delete this version?</p>
+          <div class="form-actions">
+            <button class="btn-danger" onclick="doDeleteVersion()">yes, delete</button>
+            <button class="btn-secondary" onclick="state.confirmDeleteVersionId=null;render()">cancel</button>
+          </div></div>`:''}
+      </div>`}`).join('')}
+  </div>`:''}
+  ${state.tab==='metrics'&&play.metric?`
+    <div style="font-size:11px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:1.25rem 0 8px">Progress</div>
+    <div class="metrics-grid">
+      ${play.metrics.map((m,i)=>`<div class="metric-card">
+        ${state.editMetricIdx===i?`
+          <input type="text" value="${esc(m.value)}" style="font-size:18px;font-weight:500;text-align:center;width:80px;background:transparent;border:0.5px solid var(--border-med);border-radius:4px;color:var(--text-primary);padding:2px 4px" oninput="updateMetricVal(${i},this.value)" />
+          <div class="row-actions" style="justify-content:center;margin-top:6px">
+            <button class="icon-btn" onclick="saveMetric(${i})">save</button>
+            <button class="icon-btn del" onclick="deleteMetric(${i})">delete</button>
+          </div>`:`
+          <div class="metric-val">${esc(m.value)}</div>
+          <div class="metric-lbl">${esc(m.label)}</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">${esc(m.date)}</div>
+          <div class="row-actions" style="justify-content:center;margin-top:4px">
+            <button class="icon-btn" onclick="startEditMetric(${i})">edit</button>
+          </div>`}
+      </div>`).join('')}
+    </div>
+    <button class="btn-secondary" style="margin-top:1rem" onclick="logMetric()">+ log progress</button>`:''}`;
+}
+
+function renderVersionAddForm(){return`<div class="form-wrap">
+  <div class="form-title">new version</div>
+  <div class="form-row"><label>New approach</label><textarea placeholder="What are you doing now?" oninput="updateVForm('approach',this.value)">${esc(state.vForm.approach)}</textarea></div>
+  <div class="form-row"><label>Why you upgraded</label><textarea placeholder="What was wrong with before?" oninput="updateVForm('why',this.value)">${esc(state.vForm.why)}</textarea></div>
+  <div class="form-actions">
+    <button class="btn-primary" onclick="saveVersion()">save version</button>
+    <button class="btn-secondary" onclick="cancelVersionForm()">cancel</button>
+  </div></div>`;}
+
+function renderVersionEditForm(v){return`<div class="form-wrap">
+  <div class="form-title">edit version</div>
+  <div class="form-row"><label>Approach</label><textarea oninput="updateVForm('approach',this.value)">${esc(v.approach)}</textarea></div>
+  <div class="form-row"><label>Notes</label><textarea oninput="updateVForm('why',this.value)">${esc(v.why)}</textarea></div>
+  <div class="form-actions">
+    <button class="btn-primary" onclick="saveVersionEdit('${v.id}')">update</button>
+    <button class="btn-secondary" onclick="cancelVersionEdit()">cancel</button>
+  </div></div>`;}
+
+function bindDrag(){
+  document.querySelectorAll('[draggable="true"]').forEach(el=>{
+    el.addEventListener('dragstart',e=>{
+      state.dragType=el.dataset.dragType; state.dragId=el.dataset.dragId; state.dragAreaId=el.dataset.dragArea;
+      el.classList.add('dragging'); e.dataTransfer.effectAllowed='move';
+    });
+    el.addEventListener('dragend',()=>{
+      el.classList.remove('dragging');
+      document.querySelectorAll('.area-drop-zone').forEach(z=>z.classList.remove('over'));
+    });
+  });
+  document.querySelectorAll('.area-header').forEach(el=>{
+    el.addEventListener('dragover',e=>{if(state.dragType==='area')e.preventDefault();});
+    el.addEventListener('drop',e=>{
+      e.preventDefault(); if(state.dragType!=='area')return;
+      const targetId=el.closest('.area-block').dataset.areaId; if(targetId===state.dragId)return;
+      const areas=sortedAreas();
+      const fi=areas.findIndex(a=>a.id===state.dragId); const ti=areas.findIndex(a=>a.id===targetId);
+      const[moved]=areas.splice(fi,1); areas.splice(ti,0,moved);
+      areas.forEach((a,i)=>{state.areas.find(x=>x.id===a.id).order=i;});
+      save(); render();
+    });
+  });
+  document.querySelectorAll('.area-drop-zone').forEach(zone=>{
+    zone.addEventListener('dragover',e=>{e.preventDefault();if(state.dragType==='play')zone.classList.add('over');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault(); zone.classList.remove('over'); if(state.dragType!=='play')return;
+      const newAreaId=zone.dataset.dropArea;
+      const play=state.plays.find(p=>p.id===state.dragId);
+      play.areaId=newAreaId; play.order=playsInArea(newAreaId).length;
+      save(); render();
+    });
+  });
+  document.querySelectorAll('.play-card').forEach(el=>{
+    el.addEventListener('dragover',e=>e.preventDefault());
+    el.addEventListener('drop',e=>{
+      e.preventDefault(); if(state.dragType!=='play')return;
+      const targetId=el.dataset.dragId; if(!targetId||targetId===state.dragId)return;
+      const targetPlay=state.plays.find(p=>p.id===targetId);
+      const areaId=targetPlay.areaId;
+      const dragPlay=state.plays.find(p=>p.id===state.dragId);
+      dragPlay.areaId=areaId;
+      const reordered=playsInArea(areaId).filter(p=>p.id!==state.dragId);
+      const insertAt=reordered.findIndex(p=>p.id===targetId);
+      reordered.splice(insertAt,0,dragPlay);
+      reordered.forEach((p,i)=>{state.plays.find(x=>x.id===p.id).order=i;});
+      save(); render();
+    });
+  });
+}
+
+window.doSearch=v=>{state.search=v;render();}
+window.toggleArea=id=>{const a=state.areas.find(x=>x.id===id);a.open=!(a.open!==false);render();}
+window.toggleNewArea=()=>{state.showNewArea=!state.showNewArea;state.newAreaName='';render();}
+window.saveNewArea=()=>{
+  if(!state.newAreaName.trim())return;
+  state.areas.push({id:Date.now().toString(),name:state.newAreaName.trim(),order:state.areas.length,open:true});
+  state.showNewArea=false;state.newAreaName='';save();render();
+}
+window.editArea=id=>{state.editAreaId=id;state.editAreaName=state.areas.find(a=>a.id===id).name;state.confirmDeleteAreaId=null;render();}
+window.saveAreaEdit=()=>{
+  const a=state.areas.find(x=>x.id===state.editAreaId);
+  if(state.editAreaName?.trim())a.name=state.editAreaName.trim();
+  state.editAreaId=null;save();render();
+}
+window.confirmDeleteArea=()=>{state.confirmDeleteAreaId=state.editAreaId;render();}
+window.doDeleteArea=()=>{
+  state.plays.filter(p=>p.areaId===state.confirmDeleteAreaId).forEach(p=>p.areaId=null);
+  state.areas=state.areas.filter(a=>a.id!==state.confirmDeleteAreaId);
+  state.editAreaId=null;state.confirmDeleteAreaId=null;save();render();
+}
+window.openNewPlay=()=>{state.showForm=true;state.editPlayId=null;state.form={title:'',goal:'',metric:'',approach:'',why:'',areaId:sortedAreas()[0]?.id||''};render();}
+window.cancelForm=()=>{state.showForm=false;state.editPlayId=null;state.confirmDeletePlayId=null;render();}
+window.updateForm=(k,v)=>{state.form[k]=v;}
+window.updateVForm=(k,v)=>{state.vForm[k]=v;}
+window.openDetail=id=>{state.activeId=id;state.view='detail';state.tab='current';state.showVersionForm=false;state.editVersionId=null;state.editMetricIdx=null;state.editPlayId=null;state.confirmDeletePlayId=null;state.confirmDeleteVersionId=null;render();}
+window.goBack=()=>{state.view='list';state.activeId=null;render();}
+window.setTab=t=>{state.tab=t;state.editVersionId=null;state.editMetricIdx=null;state.confirmDeleteVersionId=null;render();}
+window.showVersionForm=()=>{state.showVersionForm=true;state.vForm={approach:'',why:''};render();}
+window.cancelVersionForm=()=>{state.showVersionForm=false;render();}
+window.startEditPlay=id=>{const p=state.plays.find(x=>x.id===id);state.editPlayId=id;state.showForm=true;state.confirmDeletePlayId=null;state.form={title:p.title,goal:p.goal,metric:p.metric||'',approach:'',why:'',areaId:p.areaId};render();}
+window.confirmDeletePlay=id=>{state.confirmDeletePlayId=id;render();}
+window.doDeletePlay=()=>{state.plays=state.plays.filter(p=>p.id!==state.confirmDeletePlayId);state.view='list';state.activeId=null;state.editPlayId=null;state.showForm=false;state.confirmDeletePlayId=null;save();render();}
+window.savePlay=()=>{
+  const f=state.form;if(!f.title.trim())return;
+  if(state.editPlayId){const p=state.plays.find(x=>x.id===state.editPlayId);p.title=f.title.trim();p.goal=f.goal.trim();p.metric=f.metric.trim();p.areaId=f.areaId;state.editPlayId=null;state.showForm=false;}
+  else{if(!f.approach.trim())return;state.plays.push({id:Date.now().toString(),areaId:f.areaId,order:playsInArea(f.areaId).length,title:f.title.trim(),goal:f.goal.trim(),metric:f.metric.trim(),createdAt:new Date().toISOString().split('T')[0],versions:[{id:'v1',approach:f.approach.trim(),why:f.why.trim(),date:new Date().toISOString().split('T')[0],current:true}],metrics:[]});state.showForm=false;}
+  state.form={title:'',goal:'',metric:'',approach:'',why:'',areaId:''};save();render();
+}
+window.startEditVersion=id=>{const play=state.plays.find(p=>p.id===state.activeId);const v=play.versions.find(x=>x.id===id);state.editVersionId=id;state.showVersionForm=false;state.vForm={approach:v.approach,why:v.why};render();}
+window.cancelVersionEdit=()=>{state.editVersionId=null;render();}
+window.saveVersionEdit=id=>{const play=state.plays.find(p=>p.id===state.activeId);const v=play.versions.find(x=>x.id===id);if(state.vForm.approach.trim())v.approach=state.vForm.approach.trim();if(state.vForm.why.trim())v.why=state.vForm.why.trim();state.editVersionId=null;save();render();}
+window.confirmDeleteVersion=id=>{state.confirmDeleteVersionId=id;render();}
+window.doDeleteVersion=()=>{const play=state.plays.find(p=>p.id===state.activeId);play.versions=play.versions.filter(v=>v.id!==state.confirmDeleteVersionId);state.confirmDeleteVersionId=null;save();render();}
+window.saveVersion=()=>{const vf=state.vForm;if(!vf.approach.trim())return;const play=state.plays.find(p=>p.id===state.activeId);play.versions.forEach(v=>v.current=false);play.versions.push({id:'v'+(play.versions.length+1),approach:vf.approach.trim(),why:vf.why.trim(),date:new Date().toISOString().split('T')[0],current:true});state.showVersionForm=false;state.vForm={approach:'',why:''};save();render();}
+window.startEditMetric=i=>{state.editMetricIdx=i;render();}
+window.updateMetricVal=(i,v)=>{state.plays.find(p=>p.id===state.activeId).metrics[i].value=v;}
+window.saveMetric=i=>{state.editMetricIdx=null;save();render();}
+window.deleteMetric=i=>{state.plays.find(p=>p.id===state.activeId).metrics.splice(i,1);state.editMetricIdx=null;save();render();}
+window.logMetric=()=>{const play=state.plays.find(p=>p.id===state.activeId);const val=prompt('Log '+play.metric+':');if(val===null)return;play.metrics.push({label:play.metric,value:val.trim(),date:new Date().toISOString().split('T')[0]});save();render();}
+
+load();
+</script>
+</body>
+</html>
